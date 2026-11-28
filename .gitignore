@@ -1,0 +1,11 @@
+# Arduino CLI build artifacts
+arduino_code/*/build/
+*.elf
+*.hex
+*.bin
+*.lst
+*.eep
+
+# Python
+__pycache__/
+*.pyc

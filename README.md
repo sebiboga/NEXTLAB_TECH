@@ -127,3 +127,30 @@ Pentru a incarca codul:
 ## Suport
 
 Placa NEXTLAB TECH A1 folosește ATmega328PB, care este compatibil cu Arduino UNO dar are funcții suplimentare (2 UART, mai mulți pini GPIO).
+
+## Citirea datelor pe USB direct pe Debian/aarch64 (fără Raspberry Pi 4)
+
+Pe lângă sketch-ul `arduino_code/DHT22_D13_I2C.ino` (doar LCD), există
+`arduino_code/incubator_usb/incubator_usb.ino`, care trimite valorile și pe
+USB sub forma `temperatura,umiditate` la 9600 baud.
+
+Datele pot fi afișate direct pe acest calculator cu
+`python/widget_incubator.py` (Tkinter + pyserial), fără Raspberry Pi 4:
+
+```bash
+sudo apt install python3-serial python3-tk
+python3 python/widget_incubator.py
+```
+
+Detalii în [python/README.md](python/README.md).
+
+### Compilare / încărcare cu arduino-cli
+
+```bash
+FQBN='MiniCore:avr:328:variant=modelPB,clock=8MHz_internal,BOD=2v7,LTO=Os_flto,bootloader=uart0'
+arduino-cli compile --fqbn "$FQBN" arduino_code/incubator_usb
+arduino-cli upload -p /dev/ttyUSB0 --fqbn "$FQBN" arduino_code/incubator_usb
+```
+
+⚠️ Widget-ul și `arduino-cli upload`/`monitor` nu pot folosi simultan
+portul `/dev/ttyUSB0`; închide widget-ul înainte de upload.
