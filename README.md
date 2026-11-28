@@ -146,11 +146,53 @@ Detalii în [python/README.md](python/README.md).
 
 ### Compilare / încărcare cu arduino-cli
 
+Pe acest PC (Debian 13, aarch64) este instalat `arduino-cli` 1.6.0 împreună cu
+MiniCore 3.1.3 și library-urile `DHT sensor library`, `Adafruit Unified Sensor`,
+`LiquidCrystal_I2C`. Configurația este în `~/.arduino15/arduino-cli.yaml`.
+
+**Important:** placa fizică rulează la **16 MHz external**, deși README-ul
+vechi menționează 8 MHz intern. Dacă se compilează cu `clock=8MHz_internal`,
+`Serial`, `Wire` (I2C) și DHT22 au timings de 2x mai rapide: serialul iese la
+19200 în loc de 9600, LCD-ul nu se inițializează corect și senzorul dă
+`EROARE_SENZOR`. FQBN corect:
+
 ```bash
-FQBN='MiniCore:avr:328:variant=modelPB,clock=8MHz_internal,BOD=2v7,LTO=Os_flto,bootloader=uart0'
-arduino-cli compile --fqbn "$FQBN" arduino_code/incubator_usb
-arduino-cli upload -p /dev/ttyUSB0 --fqbn "$FQBN" arduino_code/incubator_usb
+FQBN='MiniCore:avr:328:variant=modelPB,clock=16MHz_external,BOD=2v7,LTO=Os_flto,bootloader=uart0'
+arduino-cli compile --fqbn "$FQBN" \
+  --output-dir arduino_code/incubator_usb/build \
+  arduino_code/incubator_usb
 ```
 
-⚠️ Widget-ul și `arduino-cli upload`/`monitor` nu pot folosi simultan
-portul `/dev/ttyUSB0`; închide widget-ul înainte de upload.
+`arduino-cli upload` generează opțiunea `-xnometadata`, care nu este suportată
+de avrdude 8.0-arduino.1 din pachetul MiniCore. Se încarcă direct cu avrdude:
+
+```bash
+AVRDUDE=/home/sebi/.arduino15/packages/MiniCore/tools/avrdude/8.0-arduino.1/bin/avrdude
+CONF=/home/sebi/.arduino15/packages/MiniCore/tools/avrdude/8.0-arduino.1/etc/avrdude.conf
+"$AVRDUDE" -C "$CONF" -V -patmega328pb -carduino -P/dev/ttyUSB0 -b115200 -D \
+  -Uflash:w:arduino_code/incubator_usb/build/incubator_usb.ino.hex:i
+```
+
+Placa are bootloaderul clasic Arduino (STK500v1) la **115200 baud**, semnătură
+`1E 95 16` (ATmega328PB), deci nu folosi protocolul `urclock` al MiniCore la
+upload.
+
+⚠️ Widget-ul și `arduino-cli`/`avrdude` nu pot folosi simultan portul
+`/dev/ttyUSB0`; închide widget-ul înainte de upload. Deschiderea portului
+declanșează un auto-reset al plăcii (linia DTR a CH340) — e normal.
+
+Verificare după upload:
+
+```bash
+python3 - <<'EOF'
+import serial, time
+s = serial.Serial('/dev/ttyUSB0', 9600, timeout=1)
+time.sleep(2)
+s.reset_input_buffer()
+for _ in range(3):
+    print(repr(s.readline()))
+s.close()
+EOF
+```
+
+Output așteptat: `b'28.7,49.0\r\n'` (temperatură, umiditate).

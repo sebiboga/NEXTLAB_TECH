@@ -5,6 +5,7 @@
  * Format serial la 9600 baud: "temperatura,umiditate\r\n"
  * Exemplu: 42.7,32.6
  * Compatibil cu widget_incubator.py (care citeste /dev/ttyUSB0).
+ * Compilat pentru ATmega328PB la 16 MHz external (FQBN cu clock=16MHz_external).
  *
  * Acest fisier e separat de DHT22_D13_I2C.ino (care afiseaza doar pe LCD).
  */

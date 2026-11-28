@@ -44,6 +44,12 @@ python3 python/widget_incubator.py
 ⚠️ Portul serial poate fi deschis de un singur program. Închide widget-ul
 înainte de `arduino-cli upload` sau `arduino-cli monitor`.
 
+Dacă widget-ul arată valori ciudate sau `EROARE_SENZOR`, verifică mai întâi
+clockul cu care a fost compilat sketch-ul: placa rulează la **16 MHz external**,
+deci FQBN-ul trebuie să conțină `clock=16MHz_external`. Cu `8MHz_internal`,
+datele apar la 19200 baud în loc de 9600, iar I2C-ul și DHT22 nu funcționează
+corect. Detalii în [README.md](../README.md#compilare--încărcare-cu-arduino-cli).
+
 ## Pornire automată la login (opțional)
 
 Creează `~/.config/autostart/incubator-widget.desktop`:
