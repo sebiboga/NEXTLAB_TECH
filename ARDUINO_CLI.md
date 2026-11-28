@@ -4,6 +4,9 @@ Acest document descrie mediul de lucru folosit pe acest calculator (Debian 13,
 ARM64) pentru a scrie cod și a încărca pe placa **NEXTLAB TECH A1**
 (ATmega328PB) **fără Arduino IDE și fără Raspberry Pi 4**.
 
+Dacă vrei un ghid pas cu pas, începe cu
+[TUTORIAL_ARDUINO_CLI.md](TUTORIAL_ARDUINO_CLI.md).
+
 ## 1. Ce este instalat
 
 | Componentă | Versiune | Observații |
