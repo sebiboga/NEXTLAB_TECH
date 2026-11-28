@@ -146,6 +146,8 @@ Detalii în [python/README.md](python/README.md).
 
 ### Compilare / încărcare cu arduino-cli
 
+Documentație completă, inclusiv depanare: [ARDUINO_CLI.md](ARDUINO_CLI.md).
+
 Pe acest PC (Debian 13, aarch64) este instalat `arduino-cli` 1.6.0 împreună cu
 MiniCore 3.1.3 și library-urile `DHT sensor library`, `Adafruit Unified Sensor`,
 `LiquidCrystal_I2C`. Configurația este în `~/.arduino15/arduino-cli.yaml`.
